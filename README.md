@@ -4,7 +4,7 @@
 
 DevCollab is a Postman-inspired platform for creating, executing, organising, documenting, and sharing HTTP API requests. It is designed for both individual developers and development teams.
 
-> **Project status:** Planning / early development. The features and architecture below describe the intended product; they should not be interpreted as already implemented.
+> **Project status:** Milestone 1 — project foundation in progress. Frontend and backend starter applications, a local MySQL service, and design documents are scaffolded on the `feature/m1-project-foundation` branch. Product features described as planned are not yet implemented.
 
 ## Vision
 
@@ -46,23 +46,23 @@ Bring API development workflows into one workspace. Developers should be able to
 
 ## Technology stack
 
-| Area | Planned technology |
+| Area | Technology |
 |---|---|
-| Frontend | React + Vite |
+| Frontend | React 19 + Vite |
 | Language | JavaScript |
-| Styling | Tailwind CSS |
-| Backend | Java 21 + Spring Boot |
-| Security | Spring Security + JWT |
-| Database | MySQL |
+| Styling | Tailwind CSS 4 |
+| Backend | Java 21 + Spring Boot 3.5 |
+| Security | Spring Security + JWT (planned) |
+| Database | MySQL 8.4 (local Docker service configured) |
 | Persistence | Spring Data JPA + Hibernate |
-| HTTP execution | Java HTTP Client |
-| API documentation | Springdoc OpenAPI |
+| HTTP execution | Java HTTP Client (planned) |
+| API documentation | Springdoc OpenAPI (planned) |
 | Build | Maven |
 | Deployment | Docker; AWS deployment planned |
 
 ## Architecture
 
-DevCollab will start as a **modular monolith** with a separately developed frontend and backend. The frontend communicates with the backend through versioned REST APIs.
+DevCollab uses a **modular monolith** with a separately developed frontend and backend. The frontend communicates with the backend through versioned REST APIs.
 
 ```mermaid
 flowchart TD
@@ -91,40 +91,26 @@ The request execution service is a security-sensitive component. Before it is ex
 
 Workspace membership and resource ownership must be checked on the backend for every protected operation. Secrets should be encrypted at rest using keys kept outside the database.
 
-## Planned backend modules
-
-- `auth` — registration, login, tokens, and security.
-- `user` — user profile and account management.
-- `workspace` — workspaces, invitations, membership, and roles.
-- `collection` — collections, folders, and saved requests.
-- `request` — request configuration and secure HTTP execution.
-- `environment` — environments and variable resolution.
-- `history` — request execution metadata.
-- `collaboration` — comments and activity.
-- `common` — shared DTOs, exceptions, validation, and configuration.
-
-## Development roadmap
-
-| Milestone | Scope |
-|---|---|
-| M1 — Foundation | Repository structure, React and Spring Boot setup, MySQL connection, initial dark UI |
-| M2 — API client | Request builder, backend execution engine, response viewer, execution security |
-| M3 — Collections | Collection and folder management, save and reopen requests |
-| M4 — Authentication and environments | User authentication, JWT, environment variables, secret protection |
-| M5 — Collaboration | Workspaces, invitations, roles, shared collections, comments, activity |
-| M6 — Advanced capabilities | Request history, OpenAPI and Postman import/export, documentation, API assertions |
-| M7 — Quality and release | Automated tests, Docker, deployment, security review, and documentation |
-
-## Initial project structure
-
-The intended repository layout is:
+## Repository structure
 
 ```text
 DevCollab/
 ├── frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 ├── backend/
+│   ├── src/main/java/com/devcollab/
+│   │   ├── common/HealthController.java
+│   │   └── DevCollabApplication.java
+│   ├── src/main/resources/application.yml
+│   ├── src/test/java/com/devcollab/common/HealthControllerTest.java
+│   └── pom.xml
 ├── docs/
-│   ├── PRD.md
 │   ├── architecture.md
 │   ├── database-design.md
 │   └── api-contracts.md
@@ -132,7 +118,83 @@ DevCollab/
 └── README.md
 ```
 
-This structure will be introduced as the application is scaffolded.
+## Getting started
+
+### Prerequisites
+- Node.js 20 or later and npm.
+- Java 21.
+- Maven 3.9+.
+- Docker Engine / Docker Desktop with Compose.
+
+### 1. Start MySQL
+
+From the repository root:
+
+```bash
+docker compose up -d mysql
+```
+
+The local database is `devcollab`, exposed on port `3306`. Compose uses development-only defaults. Do not reuse these credentials outside local development. Override `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` in your local environment for your own setup.
+
+### 2. Start the backend
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+The backend starts at `http://localhost:8080`. The starter health endpoint is:
+
+```http
+GET http://localhost:8080/api/v1/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "UP",
+  "application": "DevCollab"
+}
+```
+
+The MySQL connection is configured through `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. JPA schema validation is enabled; no application tables have been introduced yet.
+
+Run backend tests with:
+
+```bash
+mvn test
+```
+
+### 3. Start the frontend
+
+In a separate terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite starts the frontend at `http://localhost:5173`.
+
+## Development roadmap
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M1 — Foundation | Repository structure, React and Spring Boot setup, MySQL connection, initial dark UI | In progress |
+| M2 — API client | Request builder, backend execution engine, response viewer, execution security | Planned |
+| M3 — Collections | Collection and folder management, save and reopen requests | Planned |
+| M4 — Authentication and environments | User authentication, JWT, environment variables, secret protection | Planned |
+| M5 — Collaboration | Workspaces, invitations, roles, shared collections, comments, activity | Planned |
+| M6 — Advanced capabilities | Request history, OpenAPI and Postman import/export, documentation, API assertions | Planned |
+| M7 — Quality and release | Automated tests, Docker, deployment, security review, and documentation | Planned |
+
+## Design documents
+
+- [Architecture](docs/architecture.md)
+- [Database design](docs/database-design.md)
+- [REST API contracts](docs/api-contracts.md)
 
 ## Quality goals
 
