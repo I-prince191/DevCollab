@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: devcollab-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: devcollab
+      MYSQL_USER: devcollab
+      MYSQL_PASSWORD: ${DB_PASSWORD:-devcollab_dev_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-devcollab_root_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - devcollab_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-udevcollab", "-p${DB_PASSWORD:-devcollab_dev_password}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  devcollab_mysql_data:
