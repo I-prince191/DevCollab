@@ -4,7 +4,7 @@
 
 DevCollab is a Postman-inspired platform for creating, executing, organising, documenting, and sharing HTTP API requests. It is designed for both individual developers and development teams.
 
-> **Project status:** Milestone 1 — project foundation in progress. The frontend and backend starter applications and design documents have been scaffolded on the `feature/m1-project-foundation` branch. Features described as planned are not yet implemented.
+> **Project status:** Milestone 1 — project foundation in progress. Frontend and backend starter applications, a local MySQL service, and design documents are scaffolded on the `feature/m1-project-foundation` branch. Product features described as planned are not yet implemented.
 
 ## Vision
 
@@ -53,8 +53,8 @@ Bring API development workflows into one workspace. Developers should be able to
 | Styling | Tailwind CSS 4 |
 | Backend | Java 21 + Spring Boot 3.5 |
 | Security | Spring Security + JWT (planned) |
-| Database | MySQL (planned; persistence not configured yet) |
-| Persistence | Spring Data JPA + Hibernate (planned) |
+| Database | MySQL 8.4 (local Docker service configured) |
+| Persistence | Spring Data JPA + Hibernate |
 | HTTP execution | Java HTTP Client (planned) |
 | API documentation | Springdoc OpenAPI (planned) |
 | Build | Maven |
@@ -114,6 +114,7 @@ DevCollab/
 │   ├── architecture.md
 │   ├── database-design.md
 │   └── api-contracts.md
+├── docker-compose.yml
 └── README.md
 ```
 
@@ -122,19 +123,20 @@ DevCollab/
 ### Prerequisites
 - Node.js 20 or later and npm.
 - Java 21.
-- Maven 3.9+ (or use the Maven Wrapper once added).
+- Maven 3.9+.
+- Docker Engine / Docker Desktop with Compose.
 
-### Frontend
+### 1. Start MySQL
+
+From the repository root:
 
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up -d mysql
 ```
 
-Vite starts the frontend at `http://localhost:5173`.
+The local database is `devcollab`, exposed on port `3306`. Compose uses development-only defaults. Do not reuse these credentials outside local development. Override `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` in your local environment for your own setup.
 
-### Backend
+### 2. Start the backend
 
 ```bash
 cd backend
@@ -156,7 +158,25 @@ Expected response:
 }
 ```
 
-The current backend starter does not yet connect to MySQL. Database configuration and persistence will be added in a subsequent M1 task. Run backend tests with `mvn test`.
+The MySQL connection is configured through `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. JPA schema validation is enabled; no application tables have been introduced yet.
+
+Run backend tests with:
+
+```bash
+mvn test
+```
+
+### 3. Start the frontend
+
+In a separate terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite starts the frontend at `http://localhost:5173`.
 
 ## Development roadmap
 
